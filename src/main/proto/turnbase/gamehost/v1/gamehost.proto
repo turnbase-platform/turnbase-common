@@ -46,8 +46,8 @@ option java_outer_classname = "GameHostProto";
 // recorded outcome, and ACCEPTS forward gaps: a burned sequence from a failed
 // input makes the stream sparse by design (see ProcessInputRequest.sequence).
 service GameHostService {
-  // Create a new session: bind it to the (game_id, game_version) Truffle
-  // context, invoke the game's onInit handler with the roster + parameters,
+  // Create a new session: start a sandbox for its (game_id,
+  // game_version), invoke the game's onInit handler with the roster + parameters,
   // and return the initial effects. (FR-SESS-004, game-contracts.md FR-IN-002)
   rpc CreateSession(CreateSessionRequest) returns (CreateSessionResponse);
 
@@ -131,7 +131,8 @@ message Team {
   string name = 3;          // instance display name, e.g. "Attacker 1"
 }
 
-// Identifies a Truffle context: one per (game, version) pair (FR-CTX-001).
+// Identifies the game code to run: one (game, version) pair. The name dates from
+// when the sessions of a pair shared one context.
 message ContextKey {
   string game_id = 1;       // UUID
   string game_version = 2;  // semantic version string, e.g. "1.4.0"
@@ -145,7 +146,7 @@ message CreateSessionRequest {
   // Session UUID assigned by the Orchestration Service. Unique per game instance.
   string session_id = 1;
 
-  // Which game version to run; selects/creates the Truffle context.
+  // Which game version to run in the session's sandbox.
   ContextKey context = 2;
 
   // Full roster grouped by team (game-contracts.md FR-IN-002). The init game

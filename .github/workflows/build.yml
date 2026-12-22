@@ -26,17 +26,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up GraalVM CE 21
-        # NOT actions/setup-java: it has no graalvm-community distribution and fails with
-        # "No supported distribution was found for input graalvm-community". GraalVM CE is
-        # set up by GraalVM's own action, and the toolchain is pinned to 21.0.2-graalce in
-        # .sdkmanrc, so CI and a developer's shell run the same JDK.
-        uses: graalvm/setup-graalvm@v1
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
         with:
-          distribution: graalvm-community
+          distribution: temurin
           java-version: '21'
           cache: maven
-          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Verify
         # Spotless runs at validate, Error Prone and NullAway during compile, JaCoCo's

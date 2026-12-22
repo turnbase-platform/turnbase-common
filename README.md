@@ -18,7 +18,7 @@ contract, plus internal models. Published as `io.github.turnbase-platform:turnba
 buf lint                           # contract lint; buf breaking runs in CI
 ```
 
-Toolchain is pinned in `.sdkmanrc` (`21.0.2-graalce`). Enable the local fast-fail once per clone:
+Toolchain is pinned in `.sdkmanrc` (Temurin 21). Enable the local fast-fail once per clone:
 
 ```bash
 git config core.hooksPath .githooks
