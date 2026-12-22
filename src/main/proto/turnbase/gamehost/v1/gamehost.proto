@@ -179,6 +179,9 @@ message ProcessInputRequest {
   // Monotonic per-session sequence allocated by Orchestration.
   //   sequence <= lastAppliedSequence : replay. Return the recorded outcome
   //     (OK + lastEffects, or FAILED + lastFailure). Do NOT invoke the handler.
+  //     Exception: a sequence that a later one jumped over was never applied;
+  //     answer OUT_OF_RANGE, and Orchestration sends the input again under a
+  //     new sequence.
   //   sequence == lastAppliedSequence + 1 : the ordinary case.
   //   sequence >  lastAppliedSequence + 1 : a FORWARD GAP. Accept and process
   //     it. Gaps are normal — a failed input burns its sequence without
