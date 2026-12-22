@@ -40,11 +40,11 @@ option java_outer_classname = "GameHostProto";
 // one input in, one complete ordered effect list out, matching the game
 // handler's synchronous atomic contract (game-contracts.md FR-RESP-001a/004).
 //
-// Per-session ordering is enforced by the Orchestration Service's Redis-backed
-// queue (FR-ROUTE-002), NOT by the transport. The Game Host deduplicates a
-// sequence at or below its watermark by replaying the recorded outcome, and
-// ACCEPTS forward gaps: a burned sequence from a failed input makes the stream
-// sparse by design (see ProcessInputRequest.sequence).
+// Per-session ordering is enforced by the Orchestration Service, on the
+// instance that owns the room (FR-ROUTE-002), NOT by the transport. The Game
+// Host deduplicates a sequence at or below its watermark by replaying the
+// recorded outcome, and ACCEPTS forward gaps: a burned sequence from a failed
+// input makes the stream sparse by design (see ProcessInputRequest.sequence).
 service GameHostService {
   // Create a new session: bind it to the (game_id, game_version) Truffle
   // context, invoke the game's onInit handler with the roster + parameters,
