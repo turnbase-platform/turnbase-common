@@ -1,13 +1,13 @@
 # turnbase-common
 
-> Part of [TurnBase](https://github.com/turnbase-platform/turnbase), a platform for turn-based multiplayer games — this is the internal gRPC contract between the platform and the Game Host. Start at the [umbrella README](https://github.com/turnbase-platform/turnbase#readme).
+> Part of [TurnBase](https://github.com/turnbase-platform/turnbase), a platform for turn-based multiplayer games — these are the internal gRPC contracts between the platform and the services behind it. Start at the [umbrella README](https://github.com/turnbase-platform/turnbase#readme).
 
-Internal shared library for TurnBase: generated gRPC stubs for the Orchestration Service ↔ Game Host
-contract, plus internal models. Published as `io.github.turnbase-platform:turnbase-grpc`.
+Internal shared library for TurnBase: generated gRPC stubs for the platform ↔ Game Host contract and
+the platform ↔ scan worker contract, plus internal models. Published as `io.github.turnbase-platform:turnbase-grpc`.
 
 **This is not a public contract.** The public Game Development Kit is
 [`turnbase-sdk`](https://github.com/turnbase-platform/turnbase-sdk). Nothing outside
-`turnbase-platform` and `turnbase-game-host` may depend on this artifact.
+`turnbase-platform`, `turnbase-game-host` and `turnbase-scan-worker` may depend on this artifact.
 
 ## Build
 
@@ -24,28 +24,28 @@ Toolchain is pinned in `.sdkmanrc` (Temurin 21). Enable the local fast-fail once
 git config core.hooksPath .githooks
 ```
 
-## The proto is a copy, and editing it here is a defect
+## The protos are copies, and editing them here is a defect
 
-`src/main/proto/turnbase/gamehost/v1/gamehost.proto` is a **committed copy**. The authoritative file
-is `docs/specs/internal-grpc/gamehost.proto` in the [parent
-repository](https://github.com/turnbase-platform/turnbase), which refreshes this one:
+`gamehost.proto` and `scanworker.proto` under `src/main/proto/turnbase/` are **committed copies**. The
+authoritative files are in `docs/specs/internal-grpc/` in the [parent
+repository](https://github.com/turnbase-platform/turnbase), which refreshes these:
 
 ```bash
 scripts/sync-proto.sh          # in the parent repo
 ```
 
-It is committed rather than copied during the build so that this repository builds from a standalone
+They are committed rather than copied during the build so that this repository builds from a standalone
 clone — which is what its own CI checks out (ADR-0012, amended by IMP-GATE-02). The parent's
 `pre-push` hook runs `scripts/sync-proto.sh --check`, because drift is otherwise silent: both
-repositories keep compiling while the two services disagree on the wire.
+repositories keep compiling while two services disagree on the wire.
 
 ## What is generated, and where
 
-`option java_package = "io.turnbase.grpc.gamehost.v1"` — under this repository's root package
+`option java_package = "io.turnbase.grpc.<contract>.v1"` — under this repository's root package
 (`conventions.md` §1), with the proto's own package as the tail so a future `turnbase.gamehost.v2`
 can sit beside v1 on one classpath.
 
-The wire identity is `turnbase.gamehost.v1.*` and is independent of the Java package. A test asserts
+The wire identity is `turnbase.<contract>.v1.*` and is independent of the Java package. A test asserts
 that, because moving the Java package must never move the service name and both peers regenerate
 from the same file, so nothing else would notice.
 

@@ -10,26 +10,26 @@ Internal shared library: generated gRPC stubs and internal models. Publishes
 |---|---|
 | Registry | `../docs/implementation/registry.md` — `IMP-M0-01` |
 | Conventions | `../docs/implementation/conventions.md` — **normative**, especially §5 |
-| Contract | `../docs/specs/internal-grpc/gamehost.proto` and `orchestration-gamehost-protocol.md` |
+| Contracts | in `../docs/specs/internal-grpc/`: `gamehost.proto` with `orchestration-gamehost-protocol.md`, and `scanworker.proto` with `platform-scanworker-protocol.md` |
 
-## The proto here is a copy
+## The protos here are copies
 
-**`gamehost.proto` is authoritative in the parent repository**, at
-`docs/specs/internal-grpc/gamehost.proto`. This repo holds a **committed copy** at
-`src/main/proto/turnbase/gamehost/v1/gamehost.proto` (ADR-0012 as amended by IMP-GATE-02) — nothing
+**`gamehost.proto` and `scanworker.proto` are authoritative in the parent repository**, in
+`docs/specs/internal-grpc/`. This repo holds a **committed copy** of each at
+`src/main/proto/turnbase/<contract>/v1/<contract>.proto` (ADR-0012 as amended by IMP-GATE-02) — nothing
 in this repo's build may read a path outside it, since CI checks out this repo alone.
 
 **Editing the copy is a defect.** The change belongs in the parent repo's spec directory, and the
 copy is refreshed from it with `scripts/sync-proto.sh` (run from the parent). A divergence here is
 invisible — both sides compile, and the two services disagree on the wire.
 
-Where `orchestration-gamehost-protocol.md`'s prose disagrees with the proto, **the proto wins for
+Where a protocol document's prose disagrees with the proto, **the proto wins for
 wire shape** — but raise the disagreement rather than silently following one.
 
 ## Internal, not public
 
 This is the one library that is explicitly *not* a public contract — that is `turnbase-sdk`. Nothing
-outside `turnbase-platform` and `turnbase-game-host` may depend on it, and in particular the SDK must
+outside `turnbase-platform`, `turnbase-game-host` and `turnbase-scan-worker` may depend on it, and in particular the SDK must
 not, transitively or otherwise.
 
 Generated code lands under `io.turnbase.grpc`.

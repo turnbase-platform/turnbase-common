@@ -272,7 +272,7 @@
 
       <!--
         protoc runs against src/main/proto, which holds the COMMITTED copy of the
-        authoritative gamehost.proto (ADR-0012 as amended, conventions.md §5). Nothing
+        authoritative protos (ADR-0012 as amended, conventions.md §5). Nothing
         here reads a path outside this repository — that is what lets a standalone clone
         build, and CI clones this repo alone.
 
@@ -307,7 +307,7 @@
         Error Prone + NullAway (ADR-0015).
 
         NullAway is scoped to io.turnbase.grpc.internal — hand-written code only. The
-        generated stubs under io.turnbase.grpc.gamehost.v1 are excluded because they
+        generated stubs under io.turnbase.grpc.*.v1 are excluded because they
         will never carry @NullMarked, and noise on code nobody wrote is the fastest
         route to somebody muting the tool in all five repositories (this repo's
         CLAUDE.md).
@@ -375,7 +375,7 @@
         <configuration>
           <excludes>
             <!-- Generated stubs: not our code, and 100% of the bytecode. -->
-            <exclude>io/turnbase/grpc/gamehost/v1/**</exclude>
+            <exclude>io/turnbase/grpc/*/v1/**</exclude>
           </excludes>
         </configuration>
         <executions>

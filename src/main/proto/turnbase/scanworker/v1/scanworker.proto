@@ -1,0 +1,127 @@
+// TurnBase: Platform Monolith <-> scan worker gRPC contract.
+//
+// An internal protocol, not a client-facing API. Rationale and failure rules are in
+// platform-scanworker-protocol.md (same directory) and in ADR-0027.
+//
+// A worker is stateless. It knows no database, no accounts and no queue, and holds no storage key.
+// It reads and writes files only through the short-lived links in these messages.
+
+syntax = "proto3";
+
+package turnbase.scanworker.v1;
+
+option java_multiple_files = true;
+option java_package = "io.turnbase.grpc.scanworker.v1";
+option java_outer_classname = "ScanWorkerProto";
+
+// Served BY the scan worker; called BY the platform.
+service ScanWorkerService {
+  // One call per scan: request, accepted, result, store request, stored.
+  //
+  // A worker does one scan at a time and refuses another with RESOURCE_EXHAUSTED before "accepted".
+  // The platform ends its side after the result when there is nothing to store.
+  rpc Scan(stream ScanRequest) returns (stream ScanResponse);
+}
+
+message ScanRequest {
+  oneof message {
+    // Always the first message, and sent once.
+    StartScan start = 1;
+    // Only after a result with passed = true.
+    StoreFiles store = 2;
+  }
+}
+
+message ScanResponse {
+  oneof message {
+    // The worker is free and starts now. A call that breaks after this counts as an attempt.
+    ScanAccepted accepted = 1;
+    ScanResult result = 2;
+    FilesStored stored = 3;
+  }
+}
+
+message StartScan {
+  // For the worker's log only.
+  string scan_id = 1;
+  // Signed GET link to the uploaded bundle.
+  string bundle_url = 2;
+  BundleLimits limits = 3;
+  // What only the platform knows about this upload.
+  bool jvm_runtime_allowed = 4;
+  string gdk_low = 5;
+  string gdk_high = 6;
+  string expected_version = 7;
+}
+
+// The sizes themselves belong to the shared check in turnbase-sdk.
+enum BundleLimits {
+  BUNDLE_LIMITS_UNSPECIFIED = 0;
+  BUNDLE_LIMITS_USER_GAME = 1;
+  BUNDLE_LIMITS_OFFICIAL_GAME = 2;
+}
+
+message ScanAccepted {}
+
+message ScanResult {
+  bool passed = 1;
+  int32 rules_version = 2;
+  repeated ScanFinding findings = 3;
+  // Set exactly when passed is true.
+  ScannedGame game = 4;
+}
+
+message ScanFinding {
+  FindingOutcome outcome = 1;
+  // Rule number or check code, for example "TB-BE-001" or "bundle.size".
+  string rule = 2;
+  // Path inside the bundle; empty when the finding is about the whole bundle.
+  string file = 3;
+  string reason = 4;
+  // Empty when the reason already says what to do.
+  string fix = 5;
+}
+
+enum FindingOutcome {
+  FINDING_OUTCOME_UNSPECIFIED = 0;
+  // Blocks the version.
+  FINDING_OUTCOME_FAIL = 1;
+  // Shown to the developer and the reviewer.
+  FINDING_OUTCOME_REVIEW = 2;
+  FINDING_OUTCOME_INFO = 3;
+}
+
+message ScannedGame {
+  string manifest_json = 1;
+  string gdk_api_version = 2;
+  // Absent when the bundle has no information document.
+  optional string info_doc_markdown = 3;
+  ScannedFile backend = 4;
+  // What the browser may load. Never the manifest, the backend or the information document.
+  repeated ScannedFile frontend = 5;
+}
+
+message ScannedFile {
+  // Path inside the bundle.
+  string path = 1;
+  int64 size_bytes = 2;
+  // 32 bytes.
+  bytes sha256 = 3;
+}
+
+message StoreFiles {
+  repeated StoreFile files = 1;
+}
+
+message StoreFile {
+  // A path from the result.
+  string path = 1;
+  // Signed PUT link, valid for exactly this file's size and hash.
+  string url = 2;
+  // Headers that are part of the signature and must be sent as they are.
+  map<string, string> headers = 3;
+}
+
+message FilesStored {
+  int32 count = 1;
+}
