@@ -13,7 +13,7 @@ contract, plus internal models. Published as `io.github.turnbase-platform:turnba
 
 ```bash
 ./mvnw verify                      # Spotless, Error Prone + NullAway, codegen, tests, coverage
-./mvnw spotless:apply              # before opening a PR, not after CI rejects it
+./mvnw spotless:apply              # before merging, not after CI rejects it
 ./mvnw install                     # to the local repository, for a consumer's -D override
 buf lint                           # contract lint; buf breaking runs in CI
 ```
